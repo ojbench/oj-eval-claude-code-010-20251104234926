@@ -376,7 +376,7 @@ public:
      * throw if the iterator is invalid
      */
     virtual iterator insert(iterator pos, const T &value) {
-        if (pos.get_container() != this && pos != end()) throw invalid_iterator();
+        if (pos.get_container() != this) throw invalid_iterator();
 
         node *new_node = new node(value);
         node *pos_node = pos.get_node();
