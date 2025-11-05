@@ -451,24 +451,27 @@ public:
     void sort() {
         if (size() <= 1) return;
 
-        // Convert to array for sorting
-        T *arr = new T[size()];
+        // Convert to array for sorting using placement new
+        char *buffer = new char[sizeof(T) * size()];
+        T *arr = reinterpret_cast<T*>(buffer);
         size_t i = 0;
         for (iterator it = begin(); it != end(); ++it) {
-            arr[i++] = *it;
+            new (&arr[i++]) T(*it);
         }
 
         // Use the provided sort function
         std::function<bool(const T&, const T&)> cmp = [](const T &a, const T &b) { return a < b; };
         sjtu::sort(arr, arr + size(), cmp);
 
-        // Copy back to list
+        // Copy back to list and destroy array elements
         i = 0;
         for (iterator it = begin(); it != end(); ++it) {
-            *it = arr[i++];
+            *it = arr[i];
+            arr[i].~T();
+            i++;
         }
 
-        delete[] arr;
+        delete[] buffer;
     }
 
     /**
